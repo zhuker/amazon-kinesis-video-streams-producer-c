@@ -195,7 +195,10 @@ find_package(PkgConfig REQUIRED)
 
 ############# Check system for kvspic #############
 
-pkg_check_modules(KVSPIC libkvspicUtils)
+# Only check pkg-config if not already provided by parent CMakeLists
+if(NOT KVSPIC_FOUND)
+  pkg_check_modules(KVSPIC libkvspicUtils)
+endif()
 if(KVSPIC_FOUND)
   set(OPEN_SRC_INCLUDE_DIRS ${OPEN_SRC_INCLUDE_DIRS} ${KVSPIC_INCLUDE_DIRS})
   link_directories(${KVSPIC_LIBRARY_DIRS})
@@ -221,7 +224,14 @@ find_package(Threads)
 set(OPEN_SRC_INCLUDE_DIRS ${LIBKVSPIC_INCLUDE_DIRS})
 
 if(USE_OPENSSL)
-  find_package(OpenSSL)
+  # Only find OpenSSL if not already found by parent CMakeLists
+  if(NOT OPENSSL_FOUND)
+    find_package(OpenSSL)
+    # Modern CMake uses OpenSSL_FOUND, older uses OPENSSL_FOUND
+    if(OpenSSL_FOUND AND NOT OPENSSL_FOUND)
+      set(OPENSSL_FOUND ${OpenSSL_FOUND})
+    endif()
+  endif()
   if(NOT OPENSSL_FOUND AND NOT BUILD_DEPENDENCIES)
     message(FATAL_ERROR "OpenSSL is not found. Make sure to export PKG_CONFIG_PATH to where OpenSSL's pc file is")
   endif()
